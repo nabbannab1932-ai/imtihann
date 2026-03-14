@@ -1,0 +1,62 @@
+{
+  "entities": {
+    "Exam": {
+      "title": "Exam",
+      "description": "Represents an exam created by the admin.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "The title of the exam." },
+        "description": { "type": "string", "description": "A short description of the exam." },
+        "type": { "type": "string", "enum": ["daily", "weekly"], "description": "The frequency of the exam." },
+        "questions": { 
+          "type": "array", 
+          "items": { "type": "string" },
+          "description": "List of questions in the exam."
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the exam was created." },
+        "isActive": { "type": "boolean", "description": "Whether the exam is currently open for students." }
+      },
+      "required": ["title", "type", "questions", "createdAt"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "A student's submission for an exam.",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string", "description": "ID of the exam." },
+        "studentName": { "type": "string", "description": "Name of the student." },
+        "studentCode": { "type": "string", "description": "The subscription code used." },
+        "solutionImageUrl": { "type": "string", "description": "URL of the solution image (base64 or storage link)." },
+        "submittedAt": { "type": "string", "format": "date-time", "description": "When the solution was submitted." },
+        "status": { "type": "string", "enum": ["pending", "graded"], "description": "Grading status." },
+        "grade": { "type": "number", "description": "The grade assigned by the admin." }
+      },
+      "required": ["examId", "studentName", "studentCode", "solutionImageUrl", "submittedAt"]
+    },
+    "AccessCode": {
+      "title": "AccessCode",
+      "description": "A code that allows a student to enter the platform.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "description": "The unique subscription code." },
+        "studentName": { "type": "string", "description": "Name of the student assigned to this code." },
+        "isActive": { "type": "boolean", "description": "Whether the code is still valid." }
+      },
+      "required": ["code", "studentName", "isActive"]
+    }
+  },
+  "firestore": {
+    "/exams/{examId}": {
+      "schema": "Exam",
+      "description": "Collection of exams."
+    },
+    "/submissions/{submissionId}": {
+      "schema": "Submission",
+      "description": "Collection of student submissions."
+    },
+    "/accessCodes/{codeId}": {
+      "schema": "AccessCode",
+      "description": "Collection of valid subscription codes."
+    }
+  }
+}
