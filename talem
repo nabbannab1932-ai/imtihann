@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة التعليم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0f172a;
+  --card: rgba(255,255,255,0.08);
+  --text: #fff;
+  --accent: linear-gradient(135deg,#667eea,#764ba2);
+}
+
+body.light {
+  --bg:#f1f5f9;
+  --card:rgba(0,0,0,0.05);
+  --text:#111;
+}
+
+body{
+  margin:0;
+  font-family:'Cairo',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  transition:.3s;
+}
+
+/* HEADER */
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px 30px;
+}
+
+h1{
+  font-size:22px;
+  background:var(--accent);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+button{
+  border:none;
+  background:var(--card);
+  padding:10px 14px;
+  border-radius:12px;
+  cursor:pointer;
+  backdrop-filter:blur(10px);
+}
+
+/* GRID */
+.grid, .subgrid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:25px;
+  padding:30px;
+}
+
+.card{
+  padding:30px;
+  border-radius:20px;
+  background:var(--card);
+  backdrop-filter:blur(12px);
+  text-align:center;
+  cursor:pointer;
+  transition:.4s;
+  position:relative;
+  overflow:hidden;
+}
+
+.card::before{
+  content:"";
+  position:absolute;
+  width:200%;
+  height:200%;
+  background:var(--accent);
+  top:-100%;
+  left:-100%;
+  opacity:0;
+  transition:.4s;
+}
+
+.card:hover::before{
+  opacity:.2;
+}
+
+.card:hover{
+  transform:translateY(-10px) scale(1.05);
+}
+
+/* SECTIONS */
+.section{display:none}
+.active{display:block}
+
+/* VIDEOS */
+.video-box{
+  background:var(--card);
+  padding:15px;
+  border-radius:18px;
+  margin-bottom:25px;
+  backdrop-filter:blur(10px);
+  transition:.3s;
+}
+
+.video-box:hover{
+  transform:scale(1.02);
+}
+
+iframe{
+  width:100%;
+  height:220px;
+  border-radius:12px;
+}
+
+.video-title{
+  margin-top:10px;
+  font-weight:bold;
+  font-size:15px;
+}
+
+/* BACK */
+.back{
+  margin:20px;
+  cursor:pointer;
+  display:inline-block;
+  padding:8px 15px;
+  border-radius:10px;
+  background:var(--card);
+}
+
+/* ANIMATION */
+.fade{
+  animation:fade .4s ease;
+}
+
+@keyframes fade{
+  from{opacity:0; transform:translateY(10px)}
+  to{opacity:1; transform:translateY(0)}
+}
+
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎓 منصة التعليم</h1>
+<button onclick="toggleTheme()">🌙</button>
+</header>
+
+<!-- HOME -->
+<div id="home" class="grid fade">
+  <div class="card" onclick="openSubject('math')">📐<br>الرياضيات</div>
+  <div class="card" onclick="openSubject('physics')">⚛️<br>الفيزياء</div>
+  <div class="card" onclick="openSubject('chemistry')">🧪<br>الكيمياء</div>
+  <div class="card" onclick="openSubject('english')">📖<br>الانكليزي</div>
+</div>
+
+<!-- SUBJECT -->
+<div id="subject" class="section">
+  <div class="back" onclick="goHome()">⬅ رجوع</div>
+  <h2 id="subjectTitle"></h2>
+  <div class="subgrid" id="chapters"></div>
+</div>
+
+<!-- VIDEOS -->
+<div id="videos" class="section">
+  <div class="back" onclick="backToSubject()">⬅ رجوع</div>
+  <h2 id="chapterTitle"></h2>
+  <div id="videoList"></div>
+</div>
+
+<script>
+let currentSubject = "";
+
+const data = {
+  math: {
+  name: "الرياضيات",
+  chapters: {
+    1: [
+      {title:"الدرس 1", url:"https://www.youtube.com/embed/a2muxwZceb8"},
+      {title:"الدرس 2", url:"https://www.youtube.com/embed/yuW-Rs7e6wM"},
+      {title:"الدرس 3", url:"https://www.youtube.com/embed/5iqUQX4EhGE"},
+      {title:"الدرس 4", url:"https://www.youtube.com/embed/FAjNSB955dA"},
+      {title:"الدرس 5", url:"https://www.youtube.com/embed/NODPRDdLGio"},
+      {title:"الدرس 6", url:"https://www.youtube.com/embed/IHyGQfdq8DA"},
+      {title:"الدرس 7", url:"https://www.youtube.com/embed/qIcV-pW5DNc"},
+      {title:"الدرس 8", url:"https://www.youtube.com/embed/86pH-IR1Lwo"},
+      {title:"الدرس 9", url:"https://www.youtube.com/embed/WqfAl5rw_XE"},
+      {title:"الدرس 10", url:"https://www.youtube.com/embed/USZP9R_fweQ"},
+      {title:"الدرس 11", url:"https://www.youtube.com/embed/S0egT4OHhss"},
+      {title:"الدرس 12", url:"https://www.youtube.com/embed/Fe6TIgr0KJU"},
+      {title:"الدرس 13", url:"https://www.youtube.com/embed/1T9y-pcF0eg"},
+      {title:"الدرس 14", url:"https://www.youtube.com/embed/cnpWZ_AU5rE"}
+    ],
+    2: [
+      {title:"الدرس 1", url:"https://www.youtube.com/embed/6xSaInwMpkY"},
+      {title:"الدرس 2", url:"https://www.youtube.com/embed/9kiEhqCmACA"},
+      {title:"الدرس 3", url:"https://www.youtube.com/embed/VvenSt5iomM"},
+      {title:"الدرس 4", url:"https://www.youtube.com/embed/Z2lkXltVwlc"},
+      {title:"الدرس 5", url:"https://www.youtube.com/embed/-LCmCSWkcB0"},
+      {title:"الدرس 6", url:"https://www.youtube.com/embed/1wcAlTQNA9E"},
+      {title:"الدرس 7", url:"https://www.youtube.com/embed/AhT3vZm32vY"},
+      {title:"الدرس 8", url:"https://www.youtube.com/embed/dgOKDhTfEFw"},
+      {title:"الدرس 9", url:"https://www.youtube.com/embed/_BTBFE8LzjM"},
+      {title:"الدرس 10", url:"https://www.youtube.com/embed/RyhsAckJGoI"},
+      {title:"الدرس 11", url:"https://www.youtube.com/embed/u3vACQx0_tM"},
+      {title:"الدرس 12", url:"https://www.youtube.com/embed/3v1W1pFbDS0"}
+    ],
+    3: [
+      {title:"الدرس 1", url:"https://www.youtube.com/embed/qFgH0cC4PC0"},
+      {title:"الدرس 2", url:"https://www.youtube.com/embed/5SnxTieDZ4U"},
+      {title:"الدرس 3", url:"https://www.youtube.com/embed/zPXr3JlE1Pk"},
+      {title:"الدرس 4", url:"https://www.youtube.com/embed/OfAlbsNVC7M"},
+      {title:"الدرس 5", url:"https://www.youtube.com/embed/ZegIfyN_lbU"},
+      {title:"الدرس 6", url:"https://www.youtube.com/embed/0FtVufIiohQ"},
+      {title:"الدرس 7", url:"https://www.youtube.com/embed/_JjRoeQHEFM"},
+      {title:"الدرس 8", url:"https://www.youtube.com/embed/ak1Kb4Bmx5g"},
+      {title:"الدرس 9", url:"https://www.youtube.com/embed/6K0TFiUpmIM"},
+      {title:"الدرس 10", url:"https://www.youtube.com/embed/-jezdacakn0"},
+      {title:"الدرس 11", url:"https://www.youtube.com/embed/qkyeqST1DgU"},
+      {title:"الدرس 12", url:"https://www.youtube.com/embed/RCyfn5RGwDA"},
+      {title:"الدرس 13", url:"https://www.youtube.com/embed/27FBdlALtf4"},
+      {title:"الدرس 14", url:"https://www.youtube.com/embed/Vh-ufUYLKQo"},
+      {title:"الدرس 15", url:"https://www.youtube.com/embed/uD4CRnYdiLs"},
+      {title:"الدرس 16", url:"https://www.youtube.com/embed/lNSqIHSt7XY"},
+      {title:"الدرس 17", url:"https://www.youtube.com/embed/H2IpucaqIk8"}
+    ],
+    4: [
+      {title:"الدرس  1 تمثيل المعادلات في المستوي الاحداثي 1", url:"https://www.youtube.com/embed/Esdj07SLdkc"},
+      {title:"الدرس  2 تمثيل المعادلات في المستوي الاحداثي 2", url:"https://www.youtube.com/embed/WLzW2pvLIQc"},
+      {title:"الدرس  3 تمثيل المعادلات في المستوي الاحداثي 3", url:"https://www.youtube.com/embed/c-1gFaTnhDw"},
+      {title:"الدرس 4 ميل المستقيم", url:"https://www.youtube.com/embed/6mf0bUFGSfI"},
+      {title:"الدرس 5 تقاطع المستقيم مع المحورين الاحداثيين", url:"https://www.youtube.com/embed/GdIzo7DxcGU"},
+      {title:"الدرس 6 معادلة المستقيم اذا علمت نقطتان", url:"https://www.youtube.com/embed/of_EffJx1cU"},
+      {title:" 1 الدرس 7 معادلة المستقيم اذا علمت نقطة وميل", url:"https://www.youtube.com/embed/MY7DT7N9EiI"},
+      {title:" 2 الدرس 8 معادلة المستقيم اذا علمت نقطة وميل", url:"https://www.youtube.com/embed/XZPCyurlJyM"},
+      {title:"الدرس 9 معادلة الميل والمقطع", url:"https://www.youtube.com/embed/k3aRr3z-k3w"},
+      {title:"الدرس 10 النسب المثلثية 1", url:"https://www.youtube.com/embed/NPjxizcj2Hs"},
+      {title:"الدرس 11 النسب المثلثية 2", url:"https://www.youtube.com/embed/6dWLjfCZ_ls"},
+      {title:"الدرس 12 النسب المثلثية 3 ", url:"https://www.youtube.com/embed/ptMwH9DgXUI"},
+      {title:"الدرس 13 النسب المثلثية 4 ", url:"https://www.youtube.com/embed/Rua1TPCR948"},
+      {title:"الدرس 14 النسب المثلثية 5", url:"https://www.youtube.com/embed/VfvxGReVmuE"}
+    ]
+  }
+},
+  physics: {name:"الفيزياء",chapters:{}},
+  chemistry: {name:"الكيمياء",chapters:{}},
+  english: {name:"اللغة الانكليزية",chapters:{}}
+};
+
+function openSubject(subject) {
+  currentSubject = subject;
+  document.getElementById("home").style.display = "none";
+  document.getElementById("subject").classList.add("active","fade");
+
+  document.getElementById("subjectTitle").innerText = data[subject].name;
+
+  let html = "";
+  for(let i=1;i<=6;i++){
+    html += `<div class='card' onclick="openChapter(${i})">الفصل ${i}</div>`;
+  }
+  document.getElementById("chapters").innerHTML = html;
+}
+
+function openChapter(num) {
+  document.getElementById("subject").classList.remove("active");
+  document.getElementById("videos").classList.add("active","fade");
+
+  document.getElementById("chapterTitle").innerText = data[currentSubject].name + " - الفصل " + num;
+
+  let videos = data[currentSubject].chapters[num] || [];
+  let html = "";
+
+  videos.forEach(v => {
+  let videoId = v.url.split("/embed/")[1];
+
+  html += `
+    <div class="video-box">
+      <iframe 
+        src="${v.url}?rel=0&modestbranding=1&origin=${location.origin}"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen>
+      </iframe>
+
+      <div class="video-title">${v.title}</div>
+
+      <a href="https://www.youtube.com/watch?v=${videoId}" target="_blank"
+         style="display:inline-block;margin-top:8px;font-size:13px;color:#60a5fa;">
+         ▶ فتح في اليوتيوب
+      </a>
+    </div>
+  `;
+});
+
+  document.getElementById("videoList").innerHTML = html || "<p>لا يوجد فيديوهات</p>";
+}
+
+function goHome(){
+  document.getElementById("home").style.display="grid";
+  document.getElementById("subject").classList.remove("active");
+}
+
+function backToSubject(){
+  document.getElementById("videos").classList.remove("active");
+  document.getElementById("subject").classList.add("active");
+}
+
+function toggleTheme(){
+  document.body.classList.toggle("light");
+  localStorage.setItem("theme",document.body.classList.contains("light")?"light":"dark");
+}
+
+if(localStorage.getItem("theme")==="light"){
+  document.body.classList.add("light");
+}
+</script>
+
+</body>
+</html>
